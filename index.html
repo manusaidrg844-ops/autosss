@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AutosNova - Autos</title>
+    <!-- Modern fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Splash overlay: shows logo for 3s before revealing the site -->
+    <div id="splash" class="splash">
+      <div class="splash-inner">
+        <img src="images/logo.svg" alt="AutosNova" class="splash-logo" onerror="this.onerror=null;this.src='https://via.placeholder.com/180x80?text=AutosNova'"/>
+        <div class="splash-text">AutosNova</div>
+      </div>
+    </div>
+    <header class="site-header">
+      <div class="container">
+        <h1 class="brand">AutosNova 🚗</h1>
+        <p class="tag">Conduce la innovación</p>
+        <div style="position:absolute;right:24px;top:16px"><a href="/admin" style="color:#fff;text-decoration:underline">Admin</a></div>
+      </div>
+    </header>
+
+    <main class="container main-grid">
+      <section class="roulette">
+        <div class="roulette-head">
+          <h2>Ruleta de Autos</h2>
+          <p class="muted">Gira para elegir un auto al azar — la ruleta te mostrará detalles cuando elija uno.</p>
+        </div>
+
+        <div class="carousel" id="carousel">
+          <div class="carousel-track" id="carouselTrack">
+            <!-- slides injected by JavaScript -->
+          </div>
+        </div>
+
+        <div class="controls">
+          <button id="spinBtn">Girar</button>
+          <label class="toggle">
+            <input type="checkbox" id="autoRotate" /> Auto-rotar
+          </label>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <section class="contact-actions">
+          <h3>Contactar a AutosNova</h3>
+          <div class="actions">
+            <a id="whatsappBtn" href="#" class="btn whatsapp" target="_blank">WhatsApp</a>
+            <a id="mapsBtn" href="#" class="btn maps" target="_blank">Ver en Google Maps</a>
+            <a id="igBtn" href="#" class="btn instagram" target="_blank">Instagram</a>
+          </div>
+        </section>
+
+        <section class="chat">
+          <h3>Chatbot AI</h3>
+          <div class="chat-window" id="chatWindow">
+            <div class="messages" id="messages"></div>
+            <div class="chat-input">
+              <input id="userInput" type="text" placeholder="Escribe tu pregunta..." />
+              <button id="sendBtn">Enviar</button>
+            </div>
+          </div>
+          <p class="muted small">El chatbot está en modo demo local (respuestas generadas aquí). Si deseas conectar con la API de OpenAI, revisa el archivo <code>java.js</code>.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">© <span id="year"></span> AutosNova — Todos los derechos reservados</div>
+    </footer>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="java.js"></script>
+  </body>
+  </html>

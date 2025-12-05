@@ -1,0 +1,33 @@
+[
+  {
+    "name": "ferrari",
+    "image": "",
+    "price": "$500,0000",
+    "features": [
+      "un carro muy veloz",
+      "color rojo",
+      "excelente diseño",
+      "bla bla bla"
+    ]
+  },
+  {
+    "name": "sedan",
+    "image": "images/sedan",
+    "price": "$870,000",
+    "features": [
+      "es compacto",
+      "4 cilindros",
+      "moderno"
+    ]
+  },
+  {
+    "name": "nissan ",
+    "image": "images/nissan",
+    "price": "$150,000",
+    "features": [
+      "Color negro",
+      "4 cilindros",
+      "0km"
+    ]
+  }
+]

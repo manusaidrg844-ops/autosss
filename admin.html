@@ -1,0 +1,81 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AutosNova Admin</title>
+    <style>
+      body{font-family:Arial,Helvetica,sans-serif;padding:1rem;background:#f8fafc}
+      .card{background:white;padding:1rem;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,0.06);max-width:900px;margin:auto}
+      table{width:100%;border-collapse:collapse}
+      th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+      input,textarea{width:100%;padding:8px;border-radius:6px;border:1px solid #ddd;margin:4px 0}
+      .actions{display:flex;gap:8px}
+      button{padding:6px 10px;border-radius:6px;border:none;background:#0ea5a2;color:white}
+    </style>
+  </head>
+  <body>
+    <div class="card" style="background:linear-gradient(180deg,#fff,#f7fbff);border:1px solid rgba(20,64,142,0.06)">
+      <h2>Admin - AutosNova</h2>
+      <p>Gestiona los autos que aparecen en el sitio.</p>
+      <table id="carsTable">
+        <thead><tr><th>#</th><th>Imagen</th><th>Nombre</th><th>Precio</th><th>Características</th><th>Acciones</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <h3>Añadir nuevo auto</h3>
+      <div>
+        <label>Nombre</label>
+        <input id="name" />
+        <label>Imagen (ruta)</label>
+        <input id="image" />
+        <label>Precio</label>
+        <input id="price" />
+        <label>Características (coma separado)</label>
+        <input id="features" />
+        <div style="margin-top:.5rem" class="actions">
+          <button id="addBtn">Añadir auto</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      // Add style theme to admin to match main site
+      document.addEventListener('DOMContentLoaded', () => {
+        document.body.style.fontFamily = `'Poppins', Arial, sans-serif`;
+      });
+      async function loadCars(){
+        const res = await fetch('/api/cars');
+        const cars = await res.json();
+        const tbody = document.querySelector('#carsTable tbody'); tbody.innerHTML = '';
+        cars.forEach((c, i) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `<td>${i+1}</td><td><img src='${c.image}' style='width:80px;height:50px;object-fit:cover'></td><td>${c.name}</td><td>${c.price}</td><td>${(c.features||[]).join(', ')}</td><td><button data-id='${i}' class='edit'>Editar</button><button data-id='${i}' class='del'>Eliminar</button></td>`;
+          tbody.appendChild(tr);
+        });
+        document.querySelectorAll('.del').forEach(btn => btn.addEventListener('click', async (e) => {
+          const id = e.target.dataset.id; if (!confirm('Eliminar auto?')) return; await fetch('/api/cars/'+id, {method:'DELETE'}); loadCars();
+        }));
+        document.querySelectorAll('.edit').forEach(btn => btn.addEventListener('click', async (e) => {
+          const id = e.target.dataset.id; const cars = await (await fetch('/api/cars')).json(); const c = cars[id];
+          const name = prompt('Nombre', c.name); if (name===null) return; const image = prompt('Imagen', c.image); const price = prompt('Precio', c.price); const features = prompt('Características (coma)', (c.features||[]).join(','));
+          const payload = { name, image, price, features: features.split(',').map(s=>s.trim()) };
+          await fetch('/api/cars/'+id, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+          loadCars();
+        }));
+      }
+      document.getElementById('addBtn').addEventListener('click', async () => {
+        const name = document.getElementById('name').value; const image = document.getElementById('image').value; const price = document.getElementById('price').value; const features = document.getElementById('features').value.split(',').map(s=>s.trim())
+        await fetch('/api/cars', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({name,image,price,features})});
+        document.getElementById('name').value=''; document.getElementById('image').value=''; document.getElementById('price').value=''; document.getElementById('features').value='';
+        loadCars();
+      });
+
+      loadCars();
+      // reload on cars-updated via socket.io if available (client will have socket.io)
+      if (window.io) {
+        const socket = io(); socket.on('cars-updated', () => loadCars());
+      }
+    </script>
+  </body>
+  </html>
